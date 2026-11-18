@@ -58,6 +58,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
+
+        // java.time.* (LocalDate, YearMonth, TextStyle...) solo existe desde
+        // Android 8. Sin esto la app podría fallar en Android 7 (API 24/25):
+        // el desugaring trae esos tipos a versiones viejas del sistema.
+        isCoreLibraryDesugaringEnabled = true
     }
     buildFeatures {
         compose = true
@@ -66,6 +71,9 @@ android {
 }
 
 dependencies {
+    // Reemplazos de java.time para minSdk 24 (Android 7)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+
     implementation(libs.androidx.activity.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.constraintlayout)

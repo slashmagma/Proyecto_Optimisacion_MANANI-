@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
 
                     val session = SupabaseClient.client.auth.currentSessionOrNull()
-                    val rutaInicial = if (session != null) "home" else "login"
+                    val rutaInicial = if (session != null) "home" else "home"
 
                     // Callback de cierre de sesión
                     val cerrarSesion: () -> Unit = {
@@ -57,6 +57,8 @@ class MainActivity : ComponentActivity() {
                             "home" -> navController.navigate("home") {
                                 popUpTo("home") { inclusive = true }
                             }
+                            "dashboard" -> navController.navigate("dashboard")
+                            "prediccion" -> navController.navigate("prediccion")
                             "pedidos" -> navController.navigate("pedidos")
                             "inventario" -> navController.navigate("inventario")
                             "copia_seguridad" -> navController.navigate("copia_seguridad")
@@ -85,6 +87,22 @@ class MainActivity : ComponentActivity() {
                                 onNavegarAPedidos = {
                                     navController.navigate("pedidos")
                                 },
+                                onNavigate = navegar,
+                                onCerrarSesion = cerrarSesion
+                            )
+                        }
+
+                        // Dashboard (panel de resumen)
+                        composable("dashboard") {
+                            Dashboard(
+                                onNavigate = navegar,
+                                onCerrarSesion = cerrarSesion
+                            )
+                        }
+
+                        // Predicción de compras del próximo mes (ML)
+                        composable("prediccion") {
+                            Prediccion(
                                 onNavigate = navegar,
                                 onCerrarSesion = cerrarSesion
                             )

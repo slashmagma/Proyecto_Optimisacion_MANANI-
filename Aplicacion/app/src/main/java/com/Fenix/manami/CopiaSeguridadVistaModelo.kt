@@ -203,7 +203,10 @@ class CopiaSeguridadVistaModelo(
                             unidadMedida = mat.unidadMedida,
                             costoM = mat.costoM,
                             imagenM = mat.imagenM
-                        )
+                        ),
+                        // No anota en el historial: es una restauración,
+                        // no una compra nueva
+                        registrarHistorial = false
                     )
                     materialesCreados++
                 }

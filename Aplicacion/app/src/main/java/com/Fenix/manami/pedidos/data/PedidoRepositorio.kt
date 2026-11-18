@@ -296,6 +296,15 @@ class PedidoRepositorio {
             }.decodeList<MaterialPedidoModelo>()
         }
 
+    /**
+     * TODOS los materiales de TODOS los pedidos (sin filtrar).
+     * Lo usa el modelo de predicción para saber cuánto se viene usando.
+     */
+    suspend fun obtenerTodosLosMaterialesPedido(): List<MaterialPedidoModelo> =
+        withContext(Dispatchers.IO) {
+            tablaMaterialesPedido.select().decodeList<MaterialPedidoModelo>()
+        }
+
     /** Borra los materiales de un pedido (antes de volver a guardarlos). */
     suspend fun eliminarMaterialesPedido(pedidoId: Int) = withContext(Dispatchers.IO) {
         tablaMaterialesPedido.delete {

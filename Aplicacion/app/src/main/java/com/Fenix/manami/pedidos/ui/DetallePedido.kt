@@ -1,4 +1,4 @@
-﻿package com.Fenix.manami.pedidos.ui
+package com.Fenix.manami.pedidos.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically

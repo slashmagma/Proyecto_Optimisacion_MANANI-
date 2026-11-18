@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -106,7 +106,7 @@ fun Calendario(pedidos: List<PedidoModelo> = emptyList()) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.KeyboardArrowLeft,
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                     contentDescription = "Mes anterior",
                     tint = morado
                 )
@@ -145,7 +145,7 @@ fun Calendario(pedidos: List<PedidoModelo> = emptyList()) {
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Default.KeyboardArrowRight,
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                     contentDescription = "Mes siguiente",
                     tint = morado
                 )
@@ -284,7 +284,7 @@ fun FilaCalendario(
 
             // Fecha de esta celda
             val fechaCelda = if (numeroDia != null) {
-                String.format("%04d-%02d-%02d", anio, mes, numeroDia)
+                String.format(java.util.Locale.ROOT, "%04d-%02d-%02d", anio, mes, numeroDia)
             } else {
                 ""
             }

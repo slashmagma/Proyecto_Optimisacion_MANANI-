@@ -18,8 +18,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.Fenix.manami.HeaderFenix
-import kotlinx.coroutines.launch
 
 @Composable
 fun Chatbot(
@@ -31,7 +29,6 @@ fun Chatbot(
     val morado = Color(0xFF901ACC)
     val uiState by vistaModelo.uiState.collectAsState()
     val listaState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
 
     // Auto-scroll al último mensaje
     LaunchedEffect(uiState.mensajes.size) {

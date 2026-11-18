@@ -10,9 +10,11 @@ import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.List
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -168,10 +170,30 @@ fun HeaderFenix(
                         }
                     )
 
+                    // Dashboard
+                    MenuItem(
+                        texto = "Dashboard",
+                        icono = Icons.Default.Info,
+                        onClick = {
+                            menuExpanded = false
+                            onNavigate("dashboard")
+                        }
+                    )
+
+                    // Predicción de compras (ML)
+                    MenuItem(
+                        texto = "Predicción",
+                        icono = Icons.Default.ShoppingCart,
+                        onClick = {
+                            menuExpanded = false
+                            onNavigate("prediccion")
+                        }
+                    )
+
                     // Pedidos
                     MenuItem(
                         texto = "Pedidos",
-                        icono = Icons.Default.List,
+                        icono = Icons.AutoMirrored.Filled.List,
                         onClick = {
                             menuExpanded = false
                             onNavigate("pedidos")

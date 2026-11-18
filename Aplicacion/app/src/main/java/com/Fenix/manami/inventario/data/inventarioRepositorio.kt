@@ -37,10 +37,49 @@ class inventarioRepositorio {
                 .decodeSingleOrNull<ModeloInventario>()
         }
 
-    suspend fun insertarMaterial(material: InventarioInsertDto) =
-        withContext(Dispatchers.IO) {
-            tabla.insert(material)
+    /**
+     * Guarda un material nuevo en el inventario.
+     *
+     * @param registrarHistorial si es true (por defecto) anota también una
+     * fila en `historial_inventario` con la fecha y el costo, que es de
+     * donde el panel (dashboard) saca el gasto del mes. Se pasa en false
+     * al importar una copia de seguridad, para no inventar compras.
+     *
+     * Devuelve el material tal como quedó guardado (con su id).
+     */
+    suspend fun insertarMaterial(
+        material: InventarioInsertDto,
+        registrarHistorial: Boolean = true
+    ): ModeloInventario? = withContext(Dispatchers.IO) {
+
+        val fila = tabla.insert(material) {
+            select()
+        }.decodeList<ModeloInventario>()
+
+        val creado = fila.firstOrNull()
+
+        // Registro inicial en el historial (fecha + costo del material)
+        if (registrarHistorial && creado != null &&
+            ((material.cantidadM ?: 0) > 0 || (material.costoM ?: 0L) > 0L)
+        ) {
+            try {
+                tablaHistorial.insert(
+                    HistorialInsertDto(
+                        idMaterial = creado.id,
+                        nombreMaterial = material.nombreMaterial,
+                        fecha = java.time.LocalDate.now().toString(),
+                        cantidad = material.cantidadM ?: 0,
+                        unidadMedida = material.unidadMedida,
+                        costo = material.costoM
+                    )
+                )
+            } catch (e: Exception) {
+                // Si falla el historial, el material igual queda guardado
+            }
         }
+
+        creado
+    }
 
     suspend fun actualizarMaterial(
         id: Int,
@@ -147,6 +186,16 @@ class inventarioRepositorio {
 
         stockNuevo
     }
+
+    /**
+     * Trae todo el historial de movimientos (compras con costo y sumas o
+     * restas de los botones + y -). Lo usa el panel para calcular el gasto
+     * del mes.
+     */
+    suspend fun obtenerHistorial(): List<ModeloHistorial> =
+        withContext(Dispatchers.IO) {
+            tablaHistorial.select().decodeList<ModeloHistorial>()
+        }
 
     /** Elimina TODOS los materiales (usado al importar una copia de seguridad). */
     suspend fun eliminarTodosLosMateriales() =
