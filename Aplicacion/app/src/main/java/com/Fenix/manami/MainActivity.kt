@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                     val navController = rememberNavController()
 
                     val session = SupabaseClient.client.auth.currentSessionOrNull()
-                    val rutaInicial = if (session != null) "home" else "home"
+                    val rutaInicial = if (session != null) "home" else "login"
 
                     // Callback de cierre de sesión
                     val cerrarSesion: () -> Unit = {
