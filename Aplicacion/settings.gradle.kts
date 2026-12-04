@@ -22,5 +22,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Manami"
+rootProject.name = "MANANI"
 include(":app")

@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.material3.*
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BarraSuperior(titulo: String = "Manami",CerrarSesion: () -> Unit) {
+fun BarraSuperior(titulo: String = "MANANI",CerrarSesion: () -> Unit) {
     TopAppBar(
         title = { Text(titulo) },
 
