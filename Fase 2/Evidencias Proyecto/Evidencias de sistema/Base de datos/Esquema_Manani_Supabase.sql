@@ -1,8 +1,7 @@
 -- =====================================================================
 -- Proyecto MANANI - Empresa Fenix (Quilpue, Chile)
 -- Esquema fisico de la base de datos en Supabase (PostgreSQL 15)
--- Fase 2 - Sprint 3 | Equipo: Marcia Alvarez (PO), Nicolas Pimentel (SM/Dev),
--- Matias Rosales (Dev, Sprint 1)
+-- Fase 2 - Sprint 3 | Equipo: Marcia Alvarez (PO) y Nicolas Pimentel (SM/Dev)
 --
 -- Este script reconstruye el esquema utilizado por la aplicacion Android.
 -- Los nombres de columnas entre comillas dobles conservan la nomenclatura

@@ -1,8 +1,8 @@
 # Fase 2 — Proyecto MANANI
 
 Entrega final de la Fase 2 del Proyecto APT (Capstone PTY4614).
-Equipo: Marcia Álvarez (Product Owner), Nicolás Pimentel (Scrum Master y
-Desarrollador) y Matías Rosales (Desarrollador, Sprint 1).
+Equipo: Marcia Álvarez (Product Owner) y Nicolás Pimentel (Scrum Master y
+Desarrollador).
 
 ## Estructura de la entrega
 
