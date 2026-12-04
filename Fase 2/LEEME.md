@@ -11,21 +11,22 @@ Fase 2/
 ├── Evidencias Individuales/
 │   └── Pimentel_Nicolas_2.1_APT122_DiarioReflexionFase2.docx
 ├── Evidencias Grupales/
-│   ├── 2.6_Guia Estudiante_Fase 2_Informe Final Proyecto APT.docx
+│   ├── 2.4_GuiaEstudiante_Fase 2_DesarrolloProyecto APT (Español).docx
+│   ├── 2.6_GuiaEstudiante_Fase 2_Informe Final Proyecto APT (Español).docx
 │   └── 2.7_APT122_Sumativa Final Fase2.pdf
-├── Evidencias Proyecto/
-│   └── Presentación Proyecto.pptx
-├── Evidencias de documentación/
-│   ├── Actas de Sprint Review 1, 2 y 3 (firmadas por el PO)
-│   ├── Product Backlog / Sprint Backlog
-│   ├── Kanban, Impediment Log y Burndown Chart de los tres sprints
-│   ├── Carta Gantt y Matriz de trazabilidad
-│   ├── Requisitos funcionales y no funcionales
-│   ├── Arquitectura del sistema y modelo de datos
-│   └── Autoevaluación de avance (2.2)
-└── Evidencias de sistema/
-    ├── Aplicación/      Código fuente Android (Kotlin + Compose) y README
-    └── Base de datos/   Esquema SQL, diccionario de datos, modelo ER y datos de origen
+└── Evidencias Proyecto/
+    ├── Presentación Proyecto.pptx
+    ├── Evidencias de documentación/
+    │   ├── Actas de Sprint Review 1, 2 y 3 (firmadas por el PO)
+    │   ├── Product Backlog / Sprint Backlog
+    │   ├── Kanban, Impediment Log y Burndown Chart de los tres sprints
+    │   ├── Carta Gantt y Matriz de trazabilidad
+    │   ├── Requisitos funcionales y no funcionales
+    │   ├── Arquitectura del sistema y modelo de datos
+    │   └── Autoevaluación de avance (2.2)
+    └── Evidencias de sistema/
+        ├── Aplicación/      Código fuente Android (Kotlin + Compose) y README
+        └── Base de datos/   Esquema SQL, diccionario de datos, modelo ER y datos de origen
 ```
 
 ## Dónde está cada indicador de la rúbrica 2.6 / 2.7
@@ -33,7 +34,7 @@ Fase 2/
 | Indicador | Evidencia principal |
 | --- | --- |
 | 1. Metodología que permite el logro de los objetivos (10) | Informe 2.6, sección 3; Sprint Backlog; actas de Sprint Review; burndown |
-| 2. Evidencias de documentación, programación y datos (20) | `Evidencias de documentación/`, `Evidencias de sistema/Aplicación/`, `Evidencias de sistema/Base de datos/` |
+| 2. Evidencias de documentación, programación y datos (20) | `Evidencias Proyecto/Evidencias de documentación/`, `Evidencias Proyecto/Evidencias de sistema/Aplicación/`, `Evidencias Proyecto/Evidencias de sistema/Base de datos/` |
 | 3. Intereses profesionales (5) | Informe 2.6, sección 6; diario 2.1 |
 | 4. Competencias del perfil de egreso (5) | Informe 2.6, sección 5 y anexo; README de la aplicación |
 | 5. Lenguaje técnico (5) | Informe 2.6 y documentación técnica |
