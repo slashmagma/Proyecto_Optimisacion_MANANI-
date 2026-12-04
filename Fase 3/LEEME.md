@@ -40,7 +40,7 @@ Fase 3/
 
 | Indicador | Ponderación | Evidencia principal |
 | --- | --- | --- |
-| 1. Relevancia, objetivos, metodología y desarrollo según los estándares de la disciplina | 15 | Presentación, diapositivas 3–14 |
+| 1. Relevancia, objetivos, metodología y desarrollo según los estándares de la disciplina | 15 | Presentación: relevancia y **objetivos** (general + 8 específicos) en la diapositiva 3, problema/solución 4–10, metodología 13, desarrollo 15–24 |
 | 2. Evidencias del Proyecto APT y cumplimiento de los objetivos | 25 | Presentación, diapositivas 15–24; `Fase 2/Evidencias Proyecto/` |
 | 3. Respuestas a las preguntas de la comisión | 20 | Notas de la diapositiva 28 (preguntas anticipadas) |
 | 4. Formato y tiempo establecido | 5 | 20 minutos exactos; guion de tiempos en las notas |
