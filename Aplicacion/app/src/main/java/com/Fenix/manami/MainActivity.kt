@@ -1,9 +1,11 @@
 package com.Fenix.manami
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -66,9 +68,23 @@ class MainActivity : ComponentActivity() {
                         }
                     }
 
+                    // En Android 15+ el sistema entra en modo "edge-to-edge"
+                    // y ya NO redimensiona la ventana al abrir el teclado:
+                    // el teclado tapa el campo de entrada (p. ej. el del
+                    // asistente). imePadding() hace que todo el contenido
+                    // suba cuando aparece el teclado. En versiones anteriores
+                    // el sistema ya lo hace solo con adjustResize, así que
+                    // ahí no se agrega (para no restar espacio dos veces).
+                    val ajusteTeclado = if (Build.VERSION.SDK_INT >= 35) {
+                        Modifier.imePadding()
+                    } else {
+                        Modifier
+                    }
+
                     NavHost(
                         navController = navController,
-                        startDestination = rutaInicial
+                        startDestination = rutaInicial,
+                        modifier = ajusteTeclado
                     ) {
                         // RUTA LOGIN
                         composable("login") {

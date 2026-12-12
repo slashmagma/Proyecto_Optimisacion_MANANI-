@@ -142,7 +142,8 @@ class ChatbotVistaModelo(
             sb.appendLine(
                 "- Cliente: ${p.nombreCliente} | Estado: ${p.estado ?: "sin estado"} | " +
                         "Costo: $${p.monto ?: 0} | Fecha: ${p.fecha ?: "sin fecha"} | " +
-                        "Colegio: ${p.colegio ?: "-"} | Detalle: ${p.detalle ?: "-"}"
+                        "Colegio: ${p.colegio?.takeIf { it.isNotBlank() } ?: "-"} | " +
+                        "Detalle: ${p.detalle?.takeIf { it.isNotBlank() } ?: "-"}"
             )
         }
 

@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -34,6 +35,7 @@ import com.Fenix.manami.HeaderFenix
 import com.Fenix.manami.pedidos.data.DetallePedidoCompleto
 import com.Fenix.manami.pedidos.data.MaterialPedidoEnMemoria
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DetallePedido(
     pedidoId: Int,
@@ -45,6 +47,7 @@ fun DetallePedido(
 ) {
     val morado = Color(0xFF901ACC)
     val uiState by vistaModelo.uiState.collectAsState()
+    var mostrarDatePicker by remember { mutableStateOf(false) }
 
     LaunchedEffect(pedidoId) {
         vistaModelo.cargarDetalle(pedidoId)
@@ -118,16 +121,60 @@ fun DetallePedido(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 16.dp, vertical = 8.dp)
                 ) {
-                    // ===== InformaciÃ³n del pedido (siempre visible arriba) =====
-                    Text(
-                        text = "Estado del pedido : ${pedido?.estado ?: "â€”"}",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = morado
-                    )
+                    // ===== Información del pedido (siempre visible arriba) =====
+                    // Estado: dropdown solo en modo edición
+                    if (uiState.modoEdicion) {
+                        var expandedEstado by remember { mutableStateOf(false) }
+                        ExposedDropdownMenuBox(
+                            expanded = expandedEstado,
+                            onExpandedChange = { expandedEstado = it }
+                        ) {
+                            OutlinedTextField(
+                                value = uiState.estadoTexto,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = { Text("Estado del pedido", color = morado) },
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(expanded = expandedEstado)
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .menuAnchor(),
+                                singleLine = true,
+                                shape = RoundedCornerShape(4.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = morado,
+                                    unfocusedBorderColor = Color.Gray,
+                                    focusedTextColor = Color.Black,
+                                    unfocusedTextColor = Color.Black
+                                )
+                            )
+                            ExposedDropdownMenu(
+                                expanded = expandedEstado,
+                                onDismissRequest = { expandedEstado = false }
+                            ) {
+                                ESTADOS_PEDIDO.forEach { estado ->
+                                    DropdownMenuItem(
+                                        text = { Text(estado) },
+                                        onClick = {
+                                            vistaModelo.onEstadoChange(estado)
+                                            expandedEstado = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        Text(
+                            text = "Estado del pedido : ${pedido?.estado ?: "â€”"}",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = morado
+                        )
+                    }
                     Spacer(modifier = Modifier.height(8.dp))
 
-                    // Costo: editable en modo ediciÃ³n, texto normal en modo vista
+                    // Costo: editable en modo edicion, texto normal en modo vista
                     if (uiState.modoEdicion) {
                         OutlinedTextField(
                             value = uiState.costoTexto,
@@ -161,12 +208,41 @@ fun DetallePedido(
                         color = morado
                     )
                     Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "fecha : ${formatearFecha(pedido?.fecha)}",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = morado
-                    )
+
+                    // Fecha: calendario solo en modo edición, texto normal en modo vista
+                    if (uiState.modoEdicion) {
+                        OutlinedTextField(
+                            value = uiState.fechaTexto,
+                            onValueChange = {},
+                            readOnly = true,
+                            label = { Text("fecha del pedido", color = morado) },
+                            trailingIcon = {
+                                IconButton(onClick = { mostrarDatePicker = true }) {
+                                    Icon(
+                                        imageVector = Icons.Default.DateRange,
+                                        contentDescription = "Seleccionar fecha"
+                                    )
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            singleLine = true,
+                            shape = RoundedCornerShape(4.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = morado,
+                                unfocusedBorderColor = Color.Gray,
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black,
+                                disabledTrailingIconColor = morado
+                            )
+                        )
+                    } else {
+                        Text(
+                            text = "fecha : ${formatearFecha(pedido?.fecha)}",
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = morado
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(16.dp))
 
@@ -186,14 +262,18 @@ fun DetallePedido(
                             nombre = nombre,
                             detalles = detallesGrupo,
                             modoEdicion = uiState.modoEdicion,
-                            onEliminarTrabajo = { idDetalle ->
-                                vistaModelo.eliminarTrabajo(idDetalle, pedidoId)
+                            medidasEdicion = uiState.medidasEdicion,
+                            onMedidaChange = { clave, campo, valor ->
+                                vistaModelo.onMedidaChange(clave, campo, valor)
+                            },
+                            onEliminarTrabajo = { detalle ->
+                                vistaModelo.eliminarTrabajo(detalle, pedidoId)
                             }
                         )
                         Spacer(modifier = Modifier.height(16.dp))
                     }
 
-                    // BotÃ³n aÃ±adir trabajo (solo en modo ediciÃ³n)
+                    // Boton añadir trabajo (solo en modo edicion)
                     if (uiState.modoEdicion) {
                         Spacer(modifier = Modifier.height(8.dp))
                         OutlinedButton(
@@ -204,11 +284,11 @@ fun DetallePedido(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Add,
-                                contentDescription = "AÃ±adir trabajo",
+                                contentDescription = "Añadir trabajo",
                                 modifier = Modifier.size(20.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("aÃ±adir trabajo", color = morado)
+                            Text("añadir trabajo", color = morado)
                         }
                     }
 
@@ -234,11 +314,11 @@ fun DetallePedido(
         }
         } // fin Column contenido
 
-        // ===== BotÃ³n flotante inferior derecha para actualizar =====
+        // ===== Boton flotante inferior derecha para actualizar =====
         FloatingActionButton(
             onClick = {
                 if (uiState.modoEdicion) {
-                    vistaModelo.guardarCosto(pedidoId)
+                    vistaModelo.guardarCambios(pedidoId)
                 } else {
                     vistaModelo.alternarModoEdicion()
                 }
@@ -271,6 +351,36 @@ fun DetallePedido(
                 }
             }
         }
+
+        // ===== Calendario para cambiar la fecha del pedido (solo modo edición) =====
+        if (mostrarDatePicker) {
+            val datePickerState = rememberDatePickerState(
+                initialSelectedDateMillis = fechaAMillis(uiState.fechaTexto)
+            )
+            DatePickerDialog(
+                onDismissRequest = { mostrarDatePicker = false },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            val fechaSeleccionadaMs = datePickerState.selectedDateMillis
+                            if (fechaSeleccionadaMs != null) {
+                                vistaModelo.onFechaChange(fechaDesdeMillis(fechaSeleccionadaMs))
+                            }
+                            mostrarDatePicker = false
+                        }
+                    ) {
+                        Text("Aceptar")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { mostrarDatePicker = false }) {
+                        Text("Cancelar")
+                    }
+                }
+            ) {
+                DatePicker(state = datePickerState)
+            }
+        }
     } // fin Box
 }
 
@@ -279,7 +389,9 @@ fun GrupoTrabajos(
     nombre: String,
     detalles: List<DetallePedidoCompleto>,
     modoEdicion: Boolean = false,
-    onEliminarTrabajo: (Int?) -> Unit = {}
+    medidasEdicion: List<MedidasEdicion> = emptyList(),
+    onMedidaChange: (String?, String, String) -> Unit = { _, _, _ -> },
+    onEliminarTrabajo: (DetallePedidoCompleto) -> Unit = {}
 ) {
     val morado = Color(0xFF901ACC)
     var expandido by remember(modoEdicion) { mutableStateOf(modoEdicion) }
@@ -333,7 +445,12 @@ fun GrupoTrabajos(
                     TrabajoDetalleCard(
                         detalle = detalle,
                         modoEdicion = modoEdicion,
-                        onEliminar = { onEliminarTrabajo(detalle.idDetalle) }
+                        medidas = if (modoEdicion) {
+                            val clave = claveMedidas(detalle)
+                            medidasEdicion.firstOrNull { it.clave != null && it.clave == clave }
+                        } else null,
+                        onMedidaChange = onMedidaChange,
+                        onEliminar = { onEliminarTrabajo(detalle) }
                     )
                 }
             }
@@ -345,10 +462,11 @@ fun GrupoTrabajos(
 fun TrabajoDetalleCard(
     detalle: DetallePedidoCompleto,
     modoEdicion: Boolean = false,
+    medidas: MedidasEdicion? = null,
+    onMedidaChange: (String?, String, String) -> Unit = { _, _, _ -> },
     onEliminar: () -> Unit = {}
 ) {
     val morado = Color(0xFF901ACC)
-    val medidas = obtenerMedidasFormateadas(detalle)
 
     Column(
         modifier = Modifier
@@ -394,30 +512,63 @@ fun TrabajoDetalleCard(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Medidas en dos columnas
-        if (medidas.isEmpty()) {
-            Text(
-                text = "Sin medidas registradas",
-                fontSize = 14.sp,
-                color = Color.Gray
-            )
-        } else {
-            val filas = medidas.chunked(2)
-            filas.forEach { fila ->
+        // Medidas: campos editables en modo edición, texto normal en modo vista
+        val camposEdicion = if (modoEdicion) medidas?.campos ?: emptyList() else emptyList()
+
+        if (camposEdicion.isNotEmpty()) {
+            camposEdicion.chunked(2).forEach { fila ->
                 Row(modifier = Modifier.fillMaxWidth()) {
-                    fila.forEachIndexed { i, (etiqueta, valor) ->
-                        Text(
-                            text = "$etiqueta : $valor cm",
-                            fontSize = 15.sp,
-                            color = morado,
-                            modifier = Modifier.weight(1f)
+                    fila.forEach { campo ->
+                        OutlinedTextField(
+                            value = campo.valorTexto,
+                            onValueChange = { onMedidaChange(medidas?.clave, campo.campo, it) },
+                            label = { Text(campo.etiqueta, fontSize = 12.sp, color = morado) },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 2.dp),
+                            singleLine = true,
+                            shape = RoundedCornerShape(4.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = morado,
+                                unfocusedBorderColor = Color.Gray,
+                                focusedTextColor = Color.Black,
+                                unfocusedTextColor = Color.Black
+                            )
                         )
-                        if (i == 0 && fila.size == 1) {
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
+                    }
+                    if (fila.size == 1) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
+            }
+        } else {
+            val medidasTexto = obtenerMedidasFormateadas(detalle)
+            if (medidasTexto.isEmpty()) {
+                Text(
+                    text = "Sin medidas registradas",
+                    fontSize = 14.sp,
+                    color = Color.Gray
+                )
+            } else {
+                val filas = medidasTexto.chunked(2)
+                filas.forEach { fila ->
+                    Row(modifier = Modifier.fillMaxWidth()) {
+                        fila.forEachIndexed { i, (etiqueta, valor) ->
+                            Text(
+                                text = "$etiqueta : $valor cm",
+                                fontSize = 15.sp,
+                                color = morado,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (i == 0 && fila.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
             }
         }
     }
@@ -433,6 +584,30 @@ fun formatearFecha(fecha: String?): String {
         fecha
     }
 }
+
+// Convierte "yyyy-MM-dd" a milisegundos (medianoche UTC) para precargar el calendario
+fun fechaAMillis(fecha: String?): Long? {
+    if (fecha.isNullOrBlank()) return null
+    return try {
+        val partes = fecha.split("T")[0].split("-")
+        if (partes.size != 3) return null
+        java.time.LocalDate
+            .of(partes[0].toInt(), partes[1].toInt(), partes[2].toInt())
+            .atStartOfDay(java.time.ZoneOffset.UTC)
+            .toInstant()
+            .toEpochMilli()
+    } catch (e: Exception) {
+        null
+    }
+}
+
+// Convierte los milisegundos elegidos en el calendario a "yyyy-MM-dd"
+fun fechaDesdeMillis(millis: Long): String =
+    java.time.Instant
+        .ofEpochMilli(millis)
+        .atZone(java.time.ZoneOffset.UTC)
+        .toLocalDate()
+        .toString()
 
 // Formatea la fecha a dd/MM (sin aÃ±o) para la esquina de la card
 fun formatearFechaCorta(fecha: String?): String {

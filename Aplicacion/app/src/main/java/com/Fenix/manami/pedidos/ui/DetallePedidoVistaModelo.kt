@@ -6,16 +6,44 @@ import com.Fenix.manami.AlertaStock
 import com.Fenix.manami.MedidasUtils
 import com.Fenix.manami.inventario.data.ModeloInventario
 import com.Fenix.manami.inventario.data.inventarioRepositorio
+import com.Fenix.manami.pedidos.data.BirreteEstolaInsertDto
 import com.Fenix.manami.pedidos.data.DetallePedidoCompleto
 import com.Fenix.manami.pedidos.data.MaterialPedidoEnMemoria
 import com.Fenix.manami.pedidos.data.MaterialPedidoInsertDto
+import com.Fenix.manami.pedidos.data.PantalonInsertDto
+import com.Fenix.manami.pedidos.data.PedidoEdicionDto
 import com.Fenix.manami.pedidos.data.PedidoModelo
 import com.Fenix.manami.pedidos.data.PedidoRepositorio
+import com.Fenix.manami.pedidos.data.PoleraInsertDto
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** Estados posibles de un pedido (lista fija en la app). */
+val ESTADOS_PEDIDO = listOf("espera", "activo", "terminado", "entregado")
+
+/** Una medida editable dentro de un trabajo. */
+data class MedidaCampo(
+    val campo: String,     // columna en la base: "ancho", "alto_talle"...
+    val etiqueta: String,  // texto visible: "Ancho", "Alto talle"...
+    val valorTexto: String
+)
+
+/**
+ * Las medidas de un trabajo, listas para editar en el modo edición.
+ *
+ * OJO: la tabla detalle_pedidos no tiene columna "id", así que el trabajo
+ * se identifica con "clave" = "pantalon:3" (tipo + id de su fila de medidas).
+ */
+data class MedidasEdicion(
+    val clave: String?,
+    val idDetalle: Int?,
+    val tipo: String?,   // "pantalon" | "polera" | "birrete+estola"
+    val idTabla: Int?,   // pantalon_id / polera_id / birrete_estola_id
+    val campos: List<MedidaCampo>
+)
 
 data class DetallePedidoUiState(
     val pedido: PedidoModelo? = null,
@@ -23,6 +51,9 @@ data class DetallePedidoUiState(
     val cargando: Boolean = false,
     val modoEdicion: Boolean = false,
     val costoTexto: String = "",
+    val estadoTexto: String = "",
+    val fechaTexto: String = "",
+    val medidasEdicion: List<MedidasEdicion> = emptyList(),
     val guardando: Boolean = false,
     val error: String? = null,
 
@@ -54,6 +85,9 @@ class DetallePedidoVistaModelo(
                     pedido = pedido,
                     detalles = detalles,
                     costoTexto = pedido?.monto?.toString() ?: "",
+                    estadoTexto = pedido?.estado?.takeIf { it.isNotBlank() } ?: ESTADOS_PEDIDO.first(),
+                    fechaTexto = pedido?.fecha ?: "",
+                    medidasEdicion = detalles.map { construirMedidasEdicion(it) },
                     materiales = materialesGuardados.map {
                         MaterialPedidoEnMemoria(
                             idMaterial = it.idMaterial,
@@ -226,9 +260,15 @@ class DetallePedidoVistaModelo(
 
     fun alternarModoEdicion() {
         _uiState.update { estado ->
+            // Al entrar prepara los campos con los valores actuales;
+            // al salir descarta lo que se haya escrito sin guardar.
             estado.copy(
                 modoEdicion = !estado.modoEdicion,
-                costoTexto = estado.pedido?.monto?.toString() ?: ""
+                costoTexto = estado.pedido?.monto?.toString() ?: "",
+                estadoTexto = estado.pedido?.estado?.takeIf { it.isNotBlank() } ?: ESTADOS_PEDIDO.first(),
+                fechaTexto = estado.pedido?.fecha ?: "",
+                medidasEdicion = estado.detalles.map { construirMedidasEdicion(it) },
+                error = null
             )
         }
     }
@@ -237,16 +277,60 @@ class DetallePedidoVistaModelo(
         _uiState.update { it.copy(costoTexto = valor) }
     }
 
-    fun guardarCosto(pedidoId: Int) {
+    fun onEstadoChange(valor: String) {
+        _uiState.update { it.copy(estadoTexto = valor) }
+    }
+
+    fun onFechaChange(valor: String) {
+        _uiState.update { it.copy(fechaTexto = valor) }
+    }
+
+    /** Cambia una medida (por clave del trabajo + nombre de columna). */
+    fun onMedidaChange(clave: String?, campo: String, valor: String) {
+        val limpio = MedidasUtils.filtrarDecimal(valor)
+        _uiState.update { estado ->
+            estado.copy(
+                medidasEdicion = estado.medidasEdicion.map { med ->
+                    if (clave != null && med.clave == clave) {
+                        med.copy(
+                            campos = med.campos.map { c ->
+                                if (c.campo == campo) c.copy(valorTexto = limpio) else c
+                            }
+                        )
+                    } else med
+                }
+            )
+        }
+    }
+
+    /**
+     * Guarda TODO lo editable en el modo edición: monto, estado, fecha
+     * del pedido y las medidas de cada trabajo.
+     */
+    fun guardarCambios(pedidoId: Int) {
         viewModelScope.launch {
             _uiState.update { it.copy(guardando = true, error = null) }
             try {
-                val monto = _uiState.value.costoTexto.toIntOrNull()
-                repositorio.actualizarMontoPedido(pedidoId, monto)
+                val estado = _uiState.value
+
+                repositorio.actualizarPedidoEdicion(
+                    pedidoId,
+                    PedidoEdicionDto(
+                        monto = estado.costoTexto.trim().toIntOrNull(),
+                        estado = estado.estadoTexto.trim().ifEmpty { null },
+                        fecha = estado.fechaTexto.trim().ifEmpty { null }
+                    )
+                )
+
+                estado.medidasEdicion.forEach { guardarMedidas(it) }
+
                 val pedidoActualizado = repositorio.obtenerPedidoPorId(pedidoId)
+                val detallesActualizados = repositorio.obtenerDetallesCompletos(pedidoId)
                 _uiState.update {
                     it.copy(
                         pedido = pedidoActualizado,
+                        detalles = detallesActualizados,
+                        medidasEdicion = detallesActualizados.map { d -> construirMedidasEdicion(d) },
                         modoEdicion = false,
                         guardando = false
                     )
@@ -259,12 +343,54 @@ class DetallePedidoVistaModelo(
         }
     }
 
-    fun eliminarTrabajo(idDetalle: Int?, pedidoId: Int) {
-        if (idDetalle == null) return
+    /** Escribe las medidas de un trabajo en su tabla (pantalon/polera/birrete_estola). */
+    private suspend fun guardarMedidas(med: MedidasEdicion) {
+        val id = med.idTabla ?: return
+
+        fun v(campo: String): Float? =
+            MedidasUtils.parseDecimal(med.campos.firstOrNull { it.campo == campo }?.valorTexto)
+
+        when (med.tipo?.lowercase()) {
+            "pantalon" -> repositorio.actualizarPantalon(
+                id,
+                PantalonInsertDto(
+                    ancho = v("ancho"),
+                    alto = v("alto"),
+                    altoTalle = v("alto_talle"),
+                    cintura = v("cintura"),
+                    cadera = v("cadera"),
+                    tiro = v("tiro")
+                )
+            )
+            "polera" -> repositorio.actualizarPolera(
+                id,
+                PoleraInsertDto(
+                    espalda = v("espalda"),
+                    ancho = v("ancho"),
+                    alto = v("alto"),
+                    cisa = v("cisa"),
+                    altoTalle = v("alto_talle"),
+                    largoManga = v("largo_manga"),
+                    cintura = v("cintura"),
+                    cadera = v("cadera"),
+                    tiro = v("tiro")
+                )
+            )
+            "birrete+estola" -> repositorio.actualizarBirreteEstola(
+                id,
+                BirreteEstolaInsertDto(
+                    birrete = v("birrete"),
+                    estola = v("estola")
+                )
+            )
+        }
+    }
+
+    fun eliminarTrabajo(detalle: DetallePedidoCompleto, pedidoId: Int) {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true, error = null) }
             try {
-                repositorio.eliminarTrabajoDetalle(idDetalle)
+                repositorio.eliminarTrabajoDetalle(detalle)
                 cargarDetalle(pedidoId)
             } catch (e: Exception) {
                 _uiState.update {
@@ -273,4 +399,118 @@ class DetallePedidoVistaModelo(
             }
         }
     }
+}
+
+// ============================================
+// MEDIDAS DE LOS TRABAJOS (MODO EDICIÓN)
+// ============================================
+
+/** Columnas de la base y su etiqueta visible, según el tipo de trabajo. */
+private fun columnasMedidas(tipo: String?): List<Pair<String, String>> = when (tipo?.lowercase()) {
+    "pantalon" -> listOf(
+        "ancho" to "Ancho",
+        "alto" to "Alto",
+        "alto_talle" to "Alto talle",
+        "cintura" to "Cintura",
+        "cadera" to "Cadera",
+        "tiro" to "Tiro"
+    )
+    "polera" -> listOf(
+        "espalda" to "Espalda",
+        "ancho" to "Ancho",
+        "alto" to "Alto",
+        "cisa" to "Cisa",
+        "alto_talle" to "Alto talle",
+        "largo_manga" to "Largo manga",
+        "cintura" to "Cintura",
+        "cadera" to "Cadera",
+        "tiro" to "Tiro"
+    )
+    "birrete+estola" -> listOf(
+        "birrete" to "Birrete",
+        "estola" to "Estola"
+    )
+    else -> emptyList()
+}
+
+/** Valores actuales de las medidas de un trabajo, por columna. */
+private fun valoresMedidas(detalle: DetallePedidoCompleto): Map<String, Float?> {
+    val p = detalle.pantalon
+    val o = detalle.polera
+    val b = detalle.birreteEstola
+    return when (detalle.tipoPedido?.lowercase()) {
+        "pantalon" -> if (p == null) emptyMap() else mapOf(
+            "ancho" to p.ancho,
+            "alto" to p.alto,
+            "alto_talle" to p.altoTalle,
+            "cintura" to p.cintura,
+            "cadera" to p.cadera,
+            "tiro" to p.tiro
+        )
+        "polera" -> if (o == null) emptyMap() else mapOf(
+            "espalda" to o.espalda,
+            "ancho" to o.ancho,
+            "alto" to o.alto,
+            "cisa" to o.cisa,
+            "alto_talle" to o.altoTalle,
+            "largo_manga" to o.largoManga,
+            "cintura" to o.cintura,
+            "cadera" to o.cadera,
+            "tiro" to o.tiro
+        )
+        "birrete+estola" -> if (b == null) emptyMap() else mapOf(
+            "birrete" to b.birrete,
+            "estola" to b.estola
+        )
+        else -> emptyMap()
+    }
+}
+
+private fun textoMedida(v: Float?): String {
+    if (v == null) return ""
+    return if (v % 1f == 0f) v.toInt().toString() else v.toString()
+}
+
+/**
+ * Identifica un trabajo SIN usar "id" (detalle_pedidos no lo tiene):
+ * combina el tipo de trabajo con el id de su fila de medidas.
+ */
+fun claveMedidas(detalle: DetallePedidoCompleto): String? {
+    val id = detalle.pantalonId ?: detalle.poleraId ?: detalle.birreteEstolaId ?: return null
+    return "${detalle.tipoPedido?.lowercase()}:$id"
+}
+
+/** Arma la fila de medidas de un trabajo para mostrarla/editarla. */
+fun construirMedidasEdicion(detalle: DetallePedidoCompleto): MedidasEdicion {
+    val valores = valoresMedidas(detalle)
+    val columnas = columnasMedidas(detalle.tipoPedido)
+
+    // Solo las medidas que existen en la base (las nulas no se muestran,
+    // igual que en modo vista). Si ninguna tiene valor, se muestran todas
+    // para poder cargarlas.
+    val visibles = if (valores.isEmpty()) {
+        emptyList()
+    } else {
+        val conValor = columnas.filter { (columna, _) -> valores[columna] != null }
+        if (conValor.isEmpty()) columnas else conValor
+    }
+
+    return MedidasEdicion(
+        clave = claveMedidas(detalle),
+        idDetalle = detalle.idDetalle,
+        tipo = detalle.tipoPedido,
+        idTabla = when (detalle.tipoPedido?.lowercase()) {
+            "pantalon" -> detalle.pantalonId
+            "polera" -> detalle.poleraId
+            "birrete+estola" -> detalle.birreteEstolaId
+            else -> null
+        },
+        campos = visibles.map { (columna, etiqueta) ->
+            MedidaCampo(
+                campo = columna,
+                etiqueta = etiqueta,
+                valorTexto = textoMedida(valores[columna])
+            )
+        }
+    )
 }

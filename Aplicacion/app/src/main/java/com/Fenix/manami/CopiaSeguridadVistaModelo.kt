@@ -138,12 +138,13 @@ class CopiaSeguridadVistaModelo(
                     val nuevoId = repositorioPedidos.insertarPedido(
                         PedidoInsertDto(
                             nombreCliente = rp.cliente,
-                            materialUtilizado = rp.materialUtilizado,
-                            detalle = rp.detalle,
+                            // "Detalle" es NOT NULL en la base: nunca se manda null
+                            materialUtilizado = rp.materialUtilizado ?: "",
+                            detalle = rp.detalle ?: "",
                             monto = rp.monto,
                             estado = rp.estado ?: "espera",
-                            fecha = rp.fecha,
-                            colegio = rp.colegio
+                            fecha = rp.fecha ?: java.time.LocalDate.now().toString(),
+                            colegio = rp.colegio ?: ""
                         )
                     )
                     if (nuevoId != 0) pedidosCreados++

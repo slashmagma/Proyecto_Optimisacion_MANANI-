@@ -36,6 +36,10 @@ data class ModeloPedidos(
 
 @Serializable
 data class DetallePedidoModelo(
+    // OJO: la tabla detalle_pedidos NO tiene columna "id" (solo id_pedido,
+    // id_persona, nombre_completo, tipo_pedido_id, pantalon_id, polera_id,
+    // birrete_estola_id), así que este campo llega siempre null. Se mantiene
+    // por si algún día se agrega la columna a la base.
     @SerialName("id") val id: Int? = null,
     @SerialName("id_pedido") val idPedido: Int? = null,
     @SerialName("id_persona") val idPersona: Int? = null,
@@ -81,6 +85,14 @@ data class PedidoInsertDto(
     @SerialName("Estado") val estado: String? = null,
     @SerialName("Fecha") val fecha: String? = null,
     @SerialName("Colegio") val colegio: String? = null
+)
+
+/** Lo que se puede cambiar del pedido desde el modo edición del detalle. */
+@Serializable
+data class PedidoEdicionDto(
+    @SerialName("Monto") val monto: Int? = null,
+    @SerialName("Estado") val estado: String? = null,
+    @SerialName("Fecha") val fecha: String? = null
 )
 
 @Serializable

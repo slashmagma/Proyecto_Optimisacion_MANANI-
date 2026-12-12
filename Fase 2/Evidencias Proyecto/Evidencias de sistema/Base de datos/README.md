@@ -10,7 +10,7 @@ Storage, autenticada con Supabase Auth (JWT).
 | Archivo | Qué es |
 | --- | --- |
 | `Esquema_Manani_Supabase.sql` | Script reproducible del esquema físico: 10 tablas de negocio, claves, restricciones `CHECK`, 11 índices, políticas RLS y datos semilla del catálogo. |
-| `Modelo_Datos_Manani.png` | Modelo entidad-relación exportado desde el diseño (Sprint 2, sin cambios de tablas en el Sprint 3). |
+| `Modelo_Datos_Manani.png` | Modelo entidad-relación con las 8 líneas de relación 1..N (PK → FK) entre tablas; exportado desde el diseño (Sprint 2, sin cambios de tablas en el Sprint 3). |
 | `Diccionario_Datos_Manani.xlsx` | Diccionario de datos: 10 tablas, 52 filas de columnas y hoja `Relaciones` con cardinalidades y acciones de borrado. |
 | `Datos_Origen_Fenix.xlsx` | Registro histórico real de la empresa (pedidos y medidas por persona) que se usó como origen para migrar y para probar el motor predictivo. |
 

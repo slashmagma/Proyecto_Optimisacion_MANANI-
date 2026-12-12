@@ -28,18 +28,6 @@ import com.Fenix.manami.pedidos.data.PedidoModelo
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-// Paleta de colores para diferenciar pedidos
-val coloresPedidos = listOf(
-    Color(0xFF4CAF50), // verde
-    Color(0xFF2196F3), // azul
-    Color(0xFFFF9800), // naranja
-    Color(0xFFE91E63), // rosa
-    Color(0xFF9C27B0), // morado
-    Color(0xFF00BCD4), // celeste
-    Color(0xFFFF5722), // naranja rojo
-    Color(0xFF8BC34A)  // verde claro
-)
-
 @Composable
 fun Calendario(pedidos: List<PedidoModelo> = emptyList()) {
     val morado = Color(0xFF901ACC)
@@ -292,12 +280,12 @@ fun FilaCalendario(
             val esHoy = fechaCelda == fechaHoy
             val esPasado = numeroDia != null && fechaCelda < fechaHoy
 
-            // Colores de los pedidos de este día
+            // Colores de los pedidos de este día (según su estado:
+            // gris = espera, verde claro = activo, verde fuerte =
+            // terminado, verde oscuro = entregado)
             val pedidosDelDia = pedidosPorFecha[fechaCelda] ?: emptyList()
             val coloresDelDia = pedidosDelDia.map { pedido ->
-                // Asignar color por índice del pedido en la lista general
-                val indice = (pedido.id % coloresPedidos.size)
-                coloresPedidos[indice]
+                colorEstado(pedido.estado)
             }
 
             Box(

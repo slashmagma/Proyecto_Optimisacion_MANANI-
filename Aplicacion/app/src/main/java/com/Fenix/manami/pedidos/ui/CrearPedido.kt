@@ -113,34 +113,6 @@ fun CrearPedidoPantalla(
                 )
             )
 
-            // Material utilizado
-            OutlinedTextField(
-                value = state.materialUtilizado,
-                onValueChange = { viewModel.onMaterialUtilizadoChange(it) },
-                placeholder = { Text("Material utilizado", color = Color.Gray) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = RoundedCornerShape(4.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = Color.Gray,
-                    focusedBorderColor = Color.Black
-                )
-            )
-
-            // Detalle
-            OutlinedTextField(
-                value = state.detalle,
-                onValueChange = { viewModel.onDetalleChange(it) },
-                placeholder = { Text("Detalle", color = Color.Gray) },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                shape = RoundedCornerShape(4.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = Color.Gray,
-                    focusedBorderColor = Color.Black
-                )
-            )
-
             // Monto
             OutlinedTextField(
                 value = state.monto,

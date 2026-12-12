@@ -316,7 +316,7 @@ private fun LugarPodio(
                 Spacer(modifier = Modifier.height(4.dp))
 
                 Text(
-                    text = "${ModeloPrediccion.cantidadTexto(material.usado)} $unidad".trim(),
+                    text = "${ModeloPrediccion.cantidadTexto(material.usado, material.unidad)} $unidad".trim(),
                     fontSize = 11.sp,
                     color = GrisTexto,
                     textAlign = TextAlign.Center,
@@ -434,7 +434,7 @@ private fun TarjetaMaterial(sugerencia: PrediccionMaterial) {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = ModeloPrediccion.cantidadTexto(sugerencia.sugerenciaCompra),
+                    text = ModeloPrediccion.cantidadTexto(sugerencia.sugerenciaCompra, sugerencia.unidad),
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                     color = Naranja
@@ -457,15 +457,15 @@ private fun TarjetaMaterial(sugerencia: PrediccionMaterial) {
             )
             DatoFila(
                 etiqueta = "Se espera usar el próximo mes",
-                valor = "${ModeloPrediccion.cantidadTexto(sugerencia.demandaProyectada)} $unidad".trim()
+                valor = "${ModeloPrediccion.cantidadTexto(sugerencia.demandaProyectada, sugerencia.unidad)} $unidad".trim()
             )
             DatoFila(
                 etiqueta = "Promedio de uso por mes",
-                valor = "${ModeloPrediccion.cantidadTexto(sugerencia.usoPromedioMes)} $unidad".trim()
+                valor = "${ModeloPrediccion.cantidadTexto(sugerencia.usoPromedioMes, sugerencia.unidad)} $unidad".trim()
             )
             DatoFila(
                 etiqueta = "Promedio de compra por mes",
-                valor = "${ModeloPrediccion.cantidadTexto(sugerencia.compraPromedioMes)} $unidad".trim()
+                valor = "${ModeloPrediccion.cantidadTexto(sugerencia.compraPromedioMes, sugerencia.unidad)} $unidad".trim()
             )
             DatoFila(
                 etiqueta = "Meses con datos",

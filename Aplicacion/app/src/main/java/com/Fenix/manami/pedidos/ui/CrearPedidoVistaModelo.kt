@@ -12,8 +12,6 @@ import kotlinx.coroutines.flow.update
 
 data class CrearPedidoUiState(
     val nombreCliente: String = "",
-    val detalle: String = "",
-    val materialUtilizado: String = "",
     val monto: String = "",
     val fecha: String = "",
     val estado: String = "espera",
@@ -32,8 +30,6 @@ class CrearPedidoVistaModelo(
     val uiState: StateFlow<CrearPedidoUiState> = _uiState.asStateFlow()
 
     fun onNombreClienteChange(valor: String) { _uiState.value = _uiState.value.copy(nombreCliente = valor) }
-    fun onDetalleChange(valor: String) { _uiState.value = _uiState.value.copy(detalle = valor) }
-    fun onMaterialUtilizadoChange(valor: String) { _uiState.value = _uiState.value.copy(materialUtilizado = valor) }
     fun onMontoChange(valor: String) { _uiState.value = _uiState.value.copy(monto = valor) }
     fun onFechaChange(valor: String) { _uiState.value = _uiState.value.copy(fecha = valor) }
     fun onEstadoChange(valor: String) { _uiState.value = _uiState.value.copy(estado = valor) }
@@ -61,14 +57,19 @@ class CrearPedidoVistaModelo(
 
                 val s = _uiState.value
 
+                // OJO: en la base "Detalle" es NOT NULL y el resto de las
+                // columnas de texto pueden venir vacías. Como los campos
+                // "Material utilizado" y "Detalle" se quitaron del formulario,
+                // se manda "" (nunca null) para que no falle el guardado.
+                // Si no se eligió fecha, se usa la de hoy.
                 val nuevoPedido = PedidoInsertDto(
                     nombreCliente = s.nombreCliente,
+                    materialUtilizado = "",
+                    detalle = "",
                     monto = s.monto.toIntOrNull(),
-                    fecha = s.fecha.ifEmpty { null },
-                    detalle = s.detalle.ifEmpty { null },
-                    materialUtilizado = s.materialUtilizado.ifEmpty { null },
+                    fecha = s.fecha.ifEmpty { java.time.LocalDate.now().toString() },
                     estado = "espera",  // Estado automático
-                    colegio = s.colegio.ifEmpty { null }
+                    colegio = s.colegio.ifEmpty { "" }
                 )
 
                 val pedidoId = repositorio.insertarPedido(nuevoPedido)

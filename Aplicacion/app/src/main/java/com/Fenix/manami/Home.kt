@@ -173,10 +173,11 @@ fun CardEntrega(pedido: PedidoModelo, modifier: Modifier = Modifier) {
                 color = if (pasoLaFecha) Color(0xFFD32F2F) else Color(0xFF555555)
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "estado : ${pedido.estado ?: "—"}",
+            TextoEstado(
+                prefijo = "estado : ",
+                estado = pedido.estado,
                 fontSize = 11.sp,
-                color = Color(0xFF555555)
+                colorBase = Color(0xFF555555)
             )
             Text(
                 text = pedido.colegio ?: "—",

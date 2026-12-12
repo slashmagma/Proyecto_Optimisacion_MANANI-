@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.Fenix.manami.FechaUtils
 import com.Fenix.manami.HeaderFenix
+import com.Fenix.manami.TextoEstado
 import com.Fenix.manami.pedidos.data.PedidoModelo
 
 @Composable
@@ -213,15 +214,19 @@ fun TarjetaPedido(
                         textAlign = TextAlign.Center
                     )
                     Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Tipo Pedido : ${pedido.detalle ?: "—"}",
+                    // Solo si el pedido antiguo tiene ese dato cargado
+                    if (!pedido.detalle.isNullOrBlank()) {
+                        Text(
+                            text = "Tipo Pedido : ${pedido.detalle}",
+                            fontSize = 14.sp,
+                            color = morado
+                        )
+                    }
+                    TextoEstado(
+                        prefijo = "Estado del pedido : ",
+                        estado = pedido.estado,
                         fontSize = 14.sp,
-                        color = morado
-                    )
-                    Text(
-                        text = "Estado del pedido : ${pedido.estado ?: "—"}",
-                        fontSize = 14.sp,
-                        color = morado
+                        colorBase = morado
                     )
                     Text(
                         text = "Costo : $${pedido.monto ?: 0}",

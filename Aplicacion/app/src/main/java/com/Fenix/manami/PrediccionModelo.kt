@@ -341,8 +341,59 @@ object ModeloPrediccion {
         }
     }
 
+    /**
+     * Cantidad como se muestra en pantalla, según la unidad del material:
+     *
+     *  - **metros o centímetros**: siempre con decimales
+     *    (8 → "8.0", 12.34 → "12.34", 0.3 → "0.3").
+     *  - **unidades**: siempre entero (12.4 → "12", 12.6 → "13").
+     *  - **sin unidad**: como hasta ahora, sin decimales inútiles
+     *    (8.0 → "8", 0.3 → "0.3").
+     *
+     * Siempre con punto (no depende del idioma del celular).
+     */
+    fun cantidadTexto(valor: Float, unidad: String? = null): String {
+        val u = normalizarUnidad(unidad)
+        return when {
+            u.isEmpty() -> sinDecimalesInutiles(valor)
+            esUnidadDeLongitud(u) -> conDecimales(valor)
+            else -> valor.roundToInt().toString()
+        }
+    }
+
+    /** Unidad en minúsculas y sin tildes ("Centímetros" → "centimetros"). */
+    private fun normalizarUnidad(unidad: String?): String =
+        java.text.Normalizer
+            .normalize(unidad ?: "", java.text.Normalizer.Form.NFD)
+            .replace(Regex("\\p{M}+"), "")
+            .trim()
+            .lowercase()
+
+    /**
+     * ¿La unidad mide largo? ("metros", "centímetros", "cm", "m"...).
+     * Lo que se corta o se cuenta (unidades, piezas...) no entra.
+     */
+    private fun esUnidadDeLongitud(u: String): Boolean =
+        u.contains("metro") || u.contains("cent") || u.contains("milim") ||
+                u == "m" || u == "mt" || u == "cm" || u == "mm"
+
+    /** Cantidad con decimales: mínimo uno y máximo dos (8 → "8.0"). */
+    private fun conDecimales(valor: Float): String {
+        val centesimas = (valor * 100f).roundToInt()
+        val absolutas = kotlin.math.abs(centesimas)
+        val entero = absolutas / 100
+        val resto = absolutas % 100
+
+        val texto = when {
+            resto == 0 -> "$entero.0"
+            resto % 10 == 0 -> "$entero.${resto / 10}"
+            else -> "$entero.${resto.toString().padStart(2, '0')}"
+        }
+        return if (centesimas < 0) "-$texto" else texto
+    }
+
     /** Cantidad sin decimales inútiles: 8.0 → "8", 0.3 → "0.3" (siempre con punto). */
-    fun cantidadTexto(valor: Float): String {
+    private fun sinDecimalesInutiles(valor: Float): String {
         val entero = valor.roundToInt()
         if (kotlin.math.abs(valor - entero) < 0.01f) return entero.toString()
 

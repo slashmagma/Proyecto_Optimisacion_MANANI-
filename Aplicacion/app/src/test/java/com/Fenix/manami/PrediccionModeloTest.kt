@@ -169,6 +169,25 @@ class PrediccionModeloTest {
     }
 
     @Test
+    fun cantidadTexto_metrosYCentimetros_seQuedanConDecimales() {
+        assertEquals("8.0", ModeloPrediccion.cantidadTexto(8f, "metros"))
+        assertEquals("0.3", ModeloPrediccion.cantidadTexto(0.3f, "metros"))
+        assertEquals("12.34", ModeloPrediccion.cantidadTexto(12.34f, "centímetros"))
+        assertEquals("4.5", ModeloPrediccion.cantidadTexto(4.5f, "Centímetros"))
+        // También con las abreviaturas
+        assertEquals("3.2", ModeloPrediccion.cantidadTexto(3.2f, "cm"))
+        assertEquals("7.0", ModeloPrediccion.cantidadTexto(7f, "m"))
+    }
+
+    @Test
+    fun cantidadTexto_unidades_seRedondeaAEntero() {
+        assertEquals("12", ModeloPrediccion.cantidadTexto(12.4f, "unidades"))
+        assertEquals("13", ModeloPrediccion.cantidadTexto(12.6f, "unidades"))
+        assertEquals("5", ModeloPrediccion.cantidadTexto(5f, "unidades"))
+        assertEquals("0", ModeloPrediccion.cantidadTexto(0.2f, "uds"))
+    }
+
+    @Test
     fun podio_losMasUtilizados_salenDeMayorAMenorYConSuImagen() {
         val resultado = ModeloPrediccion.masUtilizados(
             inventario = listOf(

@@ -54,11 +54,92 @@ class PedidoRepositorio {
         Unit
     }
 
-    suspend fun eliminarTrabajoDetalle(idDetalle: Int) = withContext(Dispatchers.IO) {
-        SupabaseClient.client.from("detalle_pedidos").delete {
+    /**
+     * Guarda monto, estado y fecha del pedido en un solo envío.
+     * Lo usa el modo edición del detalle del pedido.
+     */
+    suspend fun actualizarPedidoEdicion(id: Int, pedido: PedidoEdicionDto) = withContext(Dispatchers.IO) {
+        tabla.update(pedido) {
             filter {
-                eq("id", idDetalle)
+                eq("id", id)
             }
+        }
+        Unit
+    }
+
+    // ===== Medidas de los trabajos (modo edición del detalle) =====
+
+    suspend fun actualizarPantalon(id: Int, medidas: PantalonInsertDto) = withContext(Dispatchers.IO) {
+        SupabaseClient.client.from("pantalon").update(medidas) {
+            filter {
+                eq("id", id)
+            }
+        }
+        Unit
+    }
+
+    suspend fun actualizarPolera(id: Int, medidas: PoleraInsertDto) = withContext(Dispatchers.IO) {
+        SupabaseClient.client.from("polera").update(medidas) {
+            filter {
+                eq("id", id)
+            }
+        }
+        Unit
+    }
+
+    suspend fun actualizarBirreteEstola(id: Int, medidas: BirreteEstolaInsertDto) = withContext(Dispatchers.IO) {
+        SupabaseClient.client.from("birrete_estola").update(medidas) {
+            filter {
+                eq("id", id)
+            }
+        }
+        Unit
+    }
+
+    /**
+     * Borra un trabajo del pedido.
+     *
+     * OJO: la tabla detalle_pedidos NO tiene columna "id", así que el
+     * trabajo se identifica por su fila de medidas (pantalon_id /
+     * polera_id / birrete_estola_id) junto con el id del pedido.
+     * Si algún día se agrega la columna "id", se usa esa directamente.
+     */
+    suspend fun eliminarTrabajoDetalle(detalle: DetallePedidoCompleto) = withContext(Dispatchers.IO) {
+        val tablaDetalle = SupabaseClient.client.from("detalle_pedidos")
+        val idDetalle = detalle.idDetalle
+        val idPedido = detalle.idPedido
+        val pantalonId = detalle.pantalonId
+        val poleraId = detalle.poleraId
+        val birreteId = detalle.birreteEstolaId
+
+        when {
+            idDetalle != null ->
+                tablaDetalle.delete {
+                    filter {
+                        eq("id", idDetalle)
+                    }
+                }
+            idPedido != null && pantalonId != null ->
+                tablaDetalle.delete {
+                    filter {
+                        eq("id_pedido", idPedido)
+                        eq("pantalon_id", pantalonId)
+                    }
+                }
+            idPedido != null && poleraId != null ->
+                tablaDetalle.delete {
+                    filter {
+                        eq("id_pedido", idPedido)
+                        eq("polera_id", poleraId)
+                    }
+                }
+            idPedido != null && birreteId != null ->
+                tablaDetalle.delete {
+                    filter {
+                        eq("id_pedido", idPedido)
+                        eq("birrete_estola_id", birreteId)
+                    }
+                }
         }
         Unit
     }
@@ -70,11 +151,12 @@ class PedidoRepositorio {
     /**
      * Elimina TODOS los pedidos y TODOS sus detalles.
      * Orden importante: primero los detalles (hijos) y luego los pedidos.
+     * detalle_pedidos no tiene columna "id": se filtra por id_pedido.
      */
     suspend fun eliminarTodosLosPedidos() = withContext(Dispatchers.IO) {
         SupabaseClient.client.from("detalle_pedidos").delete {
             filter {
-                gte("id", 0)
+                gte("id_pedido", 0)
             }
         }
         tabla.delete {
@@ -90,9 +172,19 @@ class PedidoRepositorio {
      * personas huérfanas. Se ignora un error en cada tabla: si alguna no
      * permite borrado, las filas que queden sin referencia no se muestran
      * en la interfaz y se reemplazarán solas al importar.
+     * detalle_pedidos no tiene columna "id": se filtra por id_pedido.
      */
     suspend fun eliminarTodasLasMedidas() = withContext(Dispatchers.IO) {
-        listOf("detalle_pedidos", "pantalon", "polera", "birrete_estola", "personas")
+        try {
+            SupabaseClient.client.from("detalle_pedidos").delete {
+                filter {
+                    gte("id_pedido", 0)
+                }
+            }
+        } catch (e: Exception) {
+            // Tabla opcional: no interrumpe la importación
+        }
+        listOf("pantalon", "polera", "birrete_estola", "personas")
             .forEach { nombreTabla ->
                 try {
                     SupabaseClient.client.from(nombreTabla).delete {
